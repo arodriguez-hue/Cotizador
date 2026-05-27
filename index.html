@@ -225,15 +225,15 @@
                 <div class="info-box"><p>Para clientes con infraestructura propia o cloud contratada.</p></div>
                 <div class="talla-selector">
                     <div class="talla-card" id="onp-small" onclick="selectTalla('onp', 'small')">
-                        <h3>Small</h3><div class="price" id="display-sub-small">$45,000 USD/ano</div>
+                        <h3>Small</h3><div class="price" id="display-sub-small">$45,000 USD/año</div>
                         <div class="features">Hasta 50 evaluadores<br>Hasta 50,000 evaluaciones/mes<br>Soporte incluido</div>
                     </div>
                     <div class="talla-card" id="onp-medium" onclick="selectTalla('onp', 'medium')">
-                        <h3>Medium</h3><div class="price" id="display-sub-medium">$67,500 USD/ano</div>
+                        <h3>Medium</h3><div class="price" id="display-sub-medium">$67,500 USD/año</div>
                         <div class="features">Hasta 150 evaluadores<br>Hasta 200,000 evaluaciones/mes<br>Soporte incluido</div>
                     </div>
                     <div class="talla-card" id="onp-large" onclick="selectTalla('onp', 'large')">
-                        <h3>Large</h3><div class="price" id="display-sub-large">$90,000 USD/ano</div>
+                        <h3>Large</h3><div class="price" id="display-sub-large">$90,000 USD/año</div>
                         <div class="features">Mas de 300 evaluadores<br>Hasta 800,000 evaluaciones/mes<br>Soporte incluido</div>
                     </div>
                 </div>
@@ -242,8 +242,8 @@
                     <span style="font-weight:600;color:#495057;font-size:0.9em;">Incluir Codigo Fuente (<span id="display-cf-precio">+$100,000</span> inicial)</span>
                 </div>
                 <div class="year-selector">
-                    <button class="year-btn active" onclick="selectYear(1)" id="year-1">Ano 1</button>
-                    <button class="year-btn" onclick="selectYear(2)" id="year-2">Ano 2+</button>
+                    <button class="year-btn active" onclick="selectYear(1)" id="year-1">Año 1</button>
+                    <button class="year-btn" onclick="selectYear(2)" id="year-2">Año 2+</button>
                 </div>
                 <button class="btn-calcular" onclick="calcularOnPremise()">Calcular Suscripcion</button>
                 <div id="resultado-onp" class="resultados hidden">
@@ -277,8 +277,8 @@
                     <div class="form-group"><label>Cantidad de evaluaciones mensuales</label><input type="number" id="saas-evaluaciones" min="0" value="120000" onchange="calcularSaaS()"><div class="hint">Numero estimado de evaluaciones por mes</div></div>
                 </div>
                 <div class="year-selector">
-                    <button class="year-btn active" onclick="selectYearSaaS(1)" id="year-saas-1">Ano 1</button>
-                    <button class="year-btn" onclick="selectYearSaaS(2)" id="year-saas-2">Ano 2+</button>
+                    <button class="year-btn active" onclick="selectYearSaaS(1)" id="year-saas-1">Año 1</button>
+                    <button class="year-btn" onclick="selectYearSaaS(2)" id="year-saas-2">Año 2+</button>
                 </div>
                 <button class="btn-calcular" onclick="calcularSaaS()">Calcular SaaS</button>
                 <div id="resultado-saas" class="resultados hidden">
@@ -293,7 +293,7 @@
             </div>
             <div id="completo" class="tab-content">
                 <h2 class="section-title">Cotizacion Completa</h2>
-                <div class="info-box"><p>Configure implementacion + suscripcion + codigo fuente opcional para Ano 1 y Ano 2.</p></div>
+                <div class="info-box"><p>Configure implementacion + suscripcion + codigo fuente opcional para Año 1 y Año 2.</p></div>
                 <h3 style="margin:15px 0 10px;color:#6a11cb;font-size:0.95em;">Implementacion</h3>
                 <div class="form-grid">
                     <div class="form-group"><label>Talla</label><select id="comp-talla-imp" onchange="calcularCompleto()"><option value="small">Small</option><option value="medium" selected>Medium</option><option value="large">Large</option></select></div>
@@ -316,16 +316,16 @@
                 <button class="btn-calcular" onclick="calcularCompleto()">Generar Cotizacion Completa</button>
                 <div id="resultado-comp" class="resultados hidden">
                     <h2>Cotizacion Completa</h2>
-                    <h3 style="margin:15px 0 10px;color:#6a11cb;">Ano 1</h3>
+                    <h3 style="margin:15px 0 10px;color:#6a11cb;">Año 1</h3>
                     <div class="resumen-grid">
-                        <div class="resumen-card precio-final"><h4>Total Ano 1</h4><div class="monto" id="comp-total-a1">$0</div></div>
+                        <div class="resumen-card precio-final"><h4>Total Año 1</h4><div class="monto" id="comp-total-a1">$0</div></div>
                         <div class="resumen-card valor-bix"><h4>Valor BIX</h4><div class="monto" id="comp-bix-a1">$0</div></div>
                         <div class="resumen-card comision-canal"><h4>Comision CANAL</h4><div class="monto" id="comp-canal-a1">$0</div></div>
                     </div>
                     <table class="detalle-table"><thead><tr><th>Concepto</th><th>Precio Final</th><th>Valor BIX</th><th>Comision CANAL</th></tr></thead><tbody id="comp-detalle-a1"></tbody></table>
-                    <h3 style="margin:25px 0 10px;color:#2575fc;">Ano 2 (Renovacion)</h3>
+                    <h3 style="margin:25px 0 10px;color:#2575fc;">Año 2 (Renovacion)</h3>
                     <div class="resumen-grid">
-                        <div class="resumen-card precio-final"><h4>Total Ano 2</h4><div class="monto" id="comp-total-a2">$0</div></div>
+                        <div class="resumen-card precio-final"><h4>Total Año 2</h4><div class="monto" id="comp-total-a2">$0</div></div>
                         <div class="resumen-card valor-bix"><h4>Valor BIX</h4><div class="monto" id="comp-bix-a2">$0</div></div>
                         <div class="resumen-card comision-canal"><h4>Comision CANAL</h4><div class="monto" id="comp-canal-a2">$0</div></div>
                     </div>
@@ -505,9 +505,9 @@ function actualizarDisplays() {
     document.getElementById("hint-form-add").textContent = formatMoney(config.addForm) + " c/u";
     document.getElementById("hint-masivo-add").textContent = formatMoney(config.addMasivo) + " c/u";
     document.getElementById("hint-jornada-add").textContent = formatMoney(config.addJornada) + " c/u";
-    document.getElementById("display-sub-small").textContent = formatMoney(config.subSmall) + " USD/ano";
-    document.getElementById("display-sub-medium").textContent = formatMoney(config.subMedium) + " USD/ano";
-    document.getElementById("display-sub-large").textContent = formatMoney(config.subLarge) + " USD/ano";
+    document.getElementById("display-sub-small").textContent = formatMoney(config.subSmall) + " USD/año";
+    document.getElementById("display-sub-medium").textContent = formatMoney(config.subMedium) + " USD/año";
+    document.getElementById("display-sub-large").textContent = formatMoney(config.subLarge) + " USD/año";
     document.getElementById("display-saas-small").textContent = "$" + config.saasEvalSmall + " USD/eval";
     document.getElementById("display-saas-medium").textContent = "$" + config.saasEvalMedium + " USD/eval";
     document.getElementById("display-saas-large").textContent = "$" + config.saasEvalLarge + " USD/eval";
@@ -606,7 +606,7 @@ function calcularOnPremise() {
     detalles.forEach(d => {
         tbody.innerHTML += "<tr><td>" + d.concepto + "</td><td>" + formatMoney(d.precio) + "</td><td>" + formatMoney(d.bix) + "</td><td>" + formatMoney(d.canal) + "</td></tr>";
     });
-    tbody.innerHTML += "<tr class=\"total-row\"><td><strong>TOTAL " + (year === 1 ? "ANO 1" : "RENOVACION ANO 2+") + "</strong></td><td><strong>" + formatMoney(totalPrecio) + "</strong></td><td><strong>" + formatMoney(totalBix) + "</strong></td><td><strong>" + formatMoney(totalCanal) + "</strong></td></tr>";
+    tbody.innerHTML += "<tr class=\"total-row\"><td><strong>TOTAL " + (year === 1 ? "AÑO 1" : "RENOVACION AÑO 2+") + "</strong></td><td><strong>" + formatMoney(totalPrecio) + "</strong></td><td><strong>" + formatMoney(totalBix) + "</strong></td><td><strong>" + formatMoney(totalCanal) + "</strong></td></tr>";
     document.getElementById("resultado-onp").classList.remove("hidden");
 }
 function calcularSaaS() {
@@ -712,7 +712,7 @@ function calcularCompleto() {
         htmlA1 += "<tr><td>Licenciamiento Codigo Fuente</td><td>" + formatMoney(cfPrecio) + "</td><td>" + formatMoney(cfBix) + "</td><td>" + formatMoney(cfCanal) + "</td></tr>";
         htmlA1 += "<tr><td>Actualizacion Anual Codigo Fuente</td><td>" + formatMoney(actPrecio) + "</td><td>" + formatMoney(actBix) + "</td><td>" + formatMoney(actCanal) + "</td></tr>";
     }
-    htmlA1 += "<tr class=\"total-row\"><td><strong>TOTAL ANO 1</strong></td><td><strong>" + formatMoney(totalA1) + "</strong></td><td><strong>" + formatMoney(bixA1) + "</strong></td><td><strong>" + formatMoney(canalA1) + "</strong></td></tr>";
+    htmlA1 += "<tr class=\"total-row\"><td><strong>TOTAL AÑO 1</strong></td><td><strong>" + formatMoney(totalA1) + "</strong></td><td><strong>" + formatMoney(bixA1) + "</strong></td><td><strong>" + formatMoney(canalA1) + "</strong></td></tr>";
     tbodyA1.innerHTML = htmlA1;
     document.getElementById("comp-total-a2").textContent = formatMoney(totalA2);
     document.getElementById("comp-bix-a2").textContent = formatMoney(bixA2);
@@ -720,7 +720,7 @@ function calcularCompleto() {
     const tbodyA2 = document.getElementById("comp-detalle-a2");
     let htmlA2 = "<tr><td>Renovacion Suscripcion Anual " + (modalidad === "saas" ? "SaaS" : "On-Premise/Cloud") + " " + tallaSub.toUpperCase() + "</td><td>" + formatMoney(subPrecioAnual) + "</td><td>" + formatMoney(subBixAnual) + "</td><td>" + formatMoney(subCanalAnual) + "</td></tr>";
     if (conCodigo) htmlA2 += "<tr><td>Actualizacion Anual Codigo Fuente</td><td>" + formatMoney(actPrecio) + "</td><td>" + formatMoney(actBix) + "</td><td>" + formatMoney(actCanal) + "</td></tr>";
-    htmlA2 += "<tr class=\"total-row\"><td><strong>TOTAL ANO 2</strong></td><td><strong>" + formatMoney(totalA2) + "</strong></td><td><strong>" + formatMoney(bixA2) + "</strong></td><td><strong>" + formatMoney(canalA2) + "</strong></td></tr>";
+    htmlA2 += "<tr class=\"total-row\"><td><strong>TOTAL AÑO 2</strong></td><td><strong>" + formatMoney(totalA2) + "</strong></td><td><strong>" + formatMoney(bixA2) + "</strong></td><td><strong>" + formatMoney(canalA2) + "</strong></td></tr>";
     tbodyA2.innerHTML = htmlA2;
     document.getElementById("resultado-comp").classList.remove("hidden");
 }
