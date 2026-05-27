@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cotizador BIXRules - CANAL</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 100vh; padding: 15px; }
+        .container { max-width: 1200px; margin: 0 auto; background: white; border-radius: 16px; box-shadow: 0 15px 50px rgba(0,0,0,0.3); overflow: hidden; }
+        .header { background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%); color: white; padding: 25px; text-align: center; }
+        .header h1 { font-size: 1.9em; margin-bottom: 8px; }
+        .header p { font-size: 1em; opacity: 0.9; }
+        .content { padding: 25px; }
+        .tabs { display: flex; gap: 4px; margin-bottom: 25px; border-bottom: 2px solid #e9ecef; padding-bottom: 8px; }
+        .tab { padding: 12px 20px; border: none; background: #f8f9fa; border-radius: 8px 8px 0 0; cursor: pointer; font-weight: 600; color: #6c757d; transition: all 0.3s; font-size: 0.9em; }
+        .tab:hover { background: #e9ecef; color: #495057; }
+        .tab.active { background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%); color: white; }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; animation: fadeIn 0.4s ease; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .section-title { font-size: 1.3em; color: #333; margin-bottom: 18px; padding-bottom: 8px; border-bottom: 2px solid #6a11cb; display: inline-block; }
+        .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 15px; margin-bottom: 20px; }
+        .form-group { background: #f8f9fa; padding: 15px; border-radius: 10px; border: 1px solid #e9ecef; }
+        .form-group label { display: block; font-weight: 600; color: #495057; margin-bottom: 6px; font-size: 0.9em; }
+        .form-group input, .form-group select { width: 100%; padding: 10px; border: 2px solid #dee2e6; border-radius: 6px; font-size: 0.95em; }
+        .form-group input:focus, .form-group select:focus { outline: none; border-color: #6a11cb; }
+        .form-group .hint { font-size: 0.75em; color: #6c757d; margin-top: 4px; }
+        .talla-selector { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 20px; }
+        .talla-card { background: white; border: 2px solid #e9ecef; border-radius: 10px; padding: 15px; cursor: pointer; transition: all 0.3s; text-align: center; }
+        .talla-card:hover { border-color: #6a11cb; transform: translateY(-2px); box-shadow: 0 4px 12px rgba(106, 17, 203, 0.1); }
+        .talla-card.selected { border-color: #6a11cb; background: linear-gradient(135deg, #f3e7ff 0%, #e8d5ff 100%); box-shadow: 0 4px 12px rgba(106, 17, 203, 0.2); }
+        .talla-card h3 { color: #6a11cb; font-size: 1.1em; margin-bottom: 8px; }
+        .talla-card .price { font-size: 1.3em; font-weight: 700; color: #333; margin-bottom: 8px; }
+        .talla-card .features { font-size: 0.8em; color: #6c757d; line-height: 1.5; }
+        .btn-calcular { background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%); color: white; border: none; padding: 12px 35px; font-size: 1em; font-weight: 600; border-radius: 8px; cursor: pointer; transition: all 0.3s; display: block; margin: 25px auto; }
+        .btn-calcular:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(106, 17, 203, 0.3); }
+        .btn-guardar { background: linear-gradient(135deg, #28a745 0%, #20c997 100%); color: white; border: none; padding: 12px 30px; font-size: 0.95em; font-weight: 600; border-radius: 8px; cursor: pointer; transition: all 0.3s; display: inline-block; margin-right: 10px; }
+        .btn-guardar:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(40, 167, 69, 0.3); }
+        .btn-reset { background: #6c757d; color: white; border: none; padding: 12px 30px; font-size: 0.95em; font-weight: 600; border-radius: 8px; cursor: pointer; transition: all 0.3s; display: inline-block; }
+        .btn-reset:hover { background: #5a6268; transform: translateY(-2px); }
+        .resultados { background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%); border-radius: 12px; padding: 25px; margin-top: 25px; border: 2px solid #dee2e6; }
+        .resultados h2 { color: #333; margin-bottom: 18px; text-align: center; font-size: 1.2em; }
+        .resumen-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; margin-bottom: 20px; }
+        .resumen-card { background: white; border-radius: 10px; padding: 15px; text-align: center; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+        .resumen-card.precio-final { border-top: 3px solid #6a11cb; }
+        .resumen-card.valor-bix { border-top: 3px solid #2575fc; }
+        .resumen-card.comision-canal { border-top: 3px solid #ff6b6b; }
+        .resumen-card h4 { color: #6c757d; font-size: 0.8em; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px; }
+        .resumen-card .monto { font-size: 1.5em; font-weight: 700; color: #333; }
+        .detalle-table { width: 100%; border-collapse: collapse; margin-top: 15px; background: white; border-radius: 10px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.08); font-size: 0.9em; }
+        .detalle-table th { background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%); color: white; padding: 12px; text-align: left; font-weight: 600; }
+        .detalle-table td { padding: 10px 12px; border-bottom: 1px solid #e9ecef; }
+        .detalle-table tr:hover { background: #f8f9fa; }
+        .total-row { font-weight: 700; background: linear-gradient(135deg, #f3e7ff 0%, #e8d5ff 100%) !important; }
+        .badge { display: inline-block; padding: 3px 8px; border-radius: 15px; font-size: 0.75em; font-weight: 600; }
+        .badge-incluido { background: #d4edda; color: #155724; }
+        .badge-adicional { background: #fff3cd; color: #856404; }
+        .info-box { background: #e7f3ff; border-left: 3px solid #2575fc; padding: 12px; border-radius: 0 6px 6px 0; margin-bottom: 15px; }
+        .info-box p { color: #495057; font-size: 0.85em; line-height: 1.5; }
+        .hidden { display: none !important; }
+        .switch-container { display: flex; align-items: center; gap: 12px; margin-bottom: 15px; }
+        .switch { position: relative; display: inline-block; width: 50px; height: 28px; }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider-switch { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #ccc; transition: .4s; border-radius: 28px; }
+        .slider-switch:before { position: absolute; content: ""; height: 22px; width: 22px; left: 3px; bottom: 3px; background-color: white; transition: .4s; border-radius: 50%; }
+        input:checked + .slider-switch { background-color: #6a11cb; }
+        input:checked + .slider-switch:before { transform: translateX(22px); }
+        .year-selector { display: flex; gap: 8px; margin-bottom: 15px; justify-content: center; }
+        .year-btn { padding: 8px 20px; border: 2px solid #6a11cb; background: white; color: #6a11cb; border-radius: 20px; cursor: pointer; font-weight: 600; font-size: 0.85em; transition: all 0.3s; }
+        .year-btn.active { background: #6a11cb; color: white; }
+        .year-btn:hover { background: #f3e7ff; }
+        .parametros-activos { background: #d4edda; border: 1px solid #155724; border-radius: 8px; padding: 10px 15px; margin-bottom: 15px; font-size: 0.85em; color: #155724; }
+        .config-section-title { background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%); color: white; padding: 10px 15px; border-radius: 8px; margin: 20px 0 15px; font-size: 1em; font-weight: 600; }
+        .btn-row { text-align: center; margin-top: 25px; padding: 20px; background: #f8f9fa; border-radius: 10px; }
+        @media (max-width: 768px) { .talla-selector { grid-template-columns: 1fr; } .resumen-grid { grid-template-columns: 1fr; } .form-grid { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Cotizador BIXRules</h1>
+            <p>CANAL Decision Engine powered by BIX | Parametros editables en pestana dedicada</p>
+        </div>
+        <div class="content">
+            <div class="tabs">
+                <button class="tab" onclick="showTab('implementacion')">Implementacion</button>
+                <button class="tab" onclick="showTab('onpremise')">On-Premise / Cloud</button>
+                <button class="tab" onclick="showTab('saas')">SaaS</button>
+                <button class="tab" onclick="showTab('completo')">Cotizacion Completa</button>
+                <button class="tab active" onclick="showTab('conceptos')">Conceptos</button>
+                <button class="tab" onclick="showTab('parametros')" style="background:#ffc107;color:#333;">Parametros Comerciales</button>
+            </div>
+            <div id="conceptos" class="tab-content active">
+                <h2 class="section-title">Vision General y Conceptos</h2>
+
+                <div class="info-box">
+                    <p><strong>BIXRules</strong> se posiciona como una plataforma empresarial para la automatizacion de decisiones criticas de negocio, permitiendo a las organizaciones gestionar reglas, politicas y evaluaciones de manera agil, trazable y escalable. El modelo de negocio combina ingresos por implementacion, suscripcion recurrente y opcionalmente licenciamiento de codigo fuente.</p>
+                </div>
+
+                <h3 style="margin:20px 0 12px;color:#6a11cb;font-size:1.1em;border-bottom:2px solid #6a11cb;padding-bottom:6px;display:inline-block;">1. Definiciones</h3>
+
+                <div style="display:grid;grid-template-columns:1fr;gap:15px;margin-bottom:20px;">
+                    <div class="form-group" style="background:white;border-left:4px solid #6a11cb;">
+                        <h4 style="color:#6a11cb;margin-bottom:8px;font-size:0.95em;">1.1 Evaluador</h4>
+                        <p style="font-size:0.85em;color:#495057;line-height:1.6;">Componente logico parametrizable de inteligencia de BIXRules que ejecuta una validacion, calculo, condicion o politica de negocio sobre un conjunto de datos de entrada, para producir un resultado que puede ser utilizado de forma individual o como parte de una decision mas amplia.</p>
+                        <p style="font-size:0.8em;color:#6c757d;margin-top:8px;"><strong>Segun el caso, un evaluador puede:</strong></p>
+                        <ul style="font-size:0.8em;color:#495057;margin-top:5px;padding-left:20px;line-height:1.8;">
+                            <li>Validar condiciones</li>
+                            <li>Ejecutar tablas de decision</li>
+                            <li>Realizar calculos matematicos</li>
+                            <li>Consultar informacion externa via API</li>
+                            <li>Orquestar otros evaluadores</li>
+                            <li>Realizar evaluaciones masivas</li>
+                            <li>Generar resultados parciales o finales</li>
+                        </ul>
+                    </div>
+
+                    <div class="form-group" style="background:white;border-left:4px solid #2575fc;">
+                        <h4 style="color:#2575fc;margin-bottom:8px;font-size:0.95em;">1.2 Integraciones externas con BIXRules</h4>
+                        <p style="font-size:0.85em;color:#495057;line-height:1.6;">Interconexiones requeridas por sistemas externos que requieren conexion para utilizar el motor de reglas.</p>
+                    </div>
+
+                    <div class="form-group" style="background:white;border-left:4px solid #28a745;">
+                        <h4 style="color:#28a745;margin-bottom:8px;font-size:0.95em;">1.3 Interconectores tipo API</h4>
+                        <p style="font-size:0.85em;color:#495057;line-height:1.6;">Conectores que utiliza el motor de reglas para consumir servicios externos mediante APIs, obteniendo datos o validando informacion en tiempo real como parte de una evaluacion.</p>
+                    </div>
+
+                    <div class="form-group" style="background:white;border-left:4px solid #fd7e14;">
+                        <h4 style="color:#fd7e14;margin-bottom:8px;font-size:0.95em;">1.4 Orquestadores</h4>
+                        <p style="font-size:0.85em;color:#495057;line-height:1.6;">Componentes que coordinan la ejecucion de multiples evaluadores, definiendo el orden, dependencias y logica de encadenamiento entre ellos.</p>
+                    </div>
+
+                    <div class="form-group" style="background:white;border-left:4px solid #dc3545;">
+                        <h4 style="color:#dc3545;margin-bottom:8px;font-size:0.95em;">1.5 Tablas de Decision o Reglas Individuales</h4>
+                        <p style="font-size:0.85em;color:#495057;line-height:1.6;">Evaluadores que utilizan estructuras tabulares para definir condiciones y resultados, facilitando la gestion de reglas complejas de negocio de forma visual y mantenible.</p>
+                    </div>
+
+                    <div class="form-group" style="background:white;border-left:4px solid #6f42c1;">
+                        <h4 style="color:#6f42c1;margin-bottom:8px;font-size:0.95em;">1.6 Formulas</h4>
+                        <p style="font-size:0.85em;color:#495057;line-height:1.6;">Evaluadores que ejecutan calculos matematicos sobre los datos de entrada para generar resultados cuantitativos.</p>
+                    </div>
+
+                    <div class="form-group" style="background:white;border-left:4px solid #20c997;">
+                        <h4 style="color:#20c997;margin-bottom:8px;font-size:0.95em;">1.7 Evaluadores Masivos</h4>
+                        <p style="font-size:0.85em;color:#495057;line-height:1.6;">Evaluadores disenados para procesar grandes volumenes de datos de manera simultanea, permitiendo evaluaciones batch.</p>
+                    </div>
+
+                    <div class="form-group" style="background:white;border-left:4px solid #e83e8c;">
+                        <h4 style="color:#e83e8c;margin-bottom:8px;font-size:0.95em;">1.8 Enrutadores Dinamicos</h4>
+                        <p style="font-size:0.85em;color:#495057;line-height:1.6;">Evaluadores que determinan dinamicamente el flujo de ejecucion, dirigiendo la evaluacion hacia diferentes caminos o conjuntos de reglas segun condiciones especificas.</p>
+                    </div>
+
+                    <div class="form-group" style="background:white;border-left:4px solid #17a2b8;">
+                        <h4 style="color:#17a2b8;margin-bottom:8px;font-size:0.95em;">1.9 Gobernanza de Evaluadores</h4>
+                        <p style="font-size:0.85em;color:#495057;line-height:1.6;">Conjunto de practicas, roles, politicas y controles que permiten gestionar el ciclo de vida de los evaluadores dentro de BIXRules, asegurando su correcta definicion, versionamiento, trazabilidad, auditoria y evolucion. Garantiza que las decisiones automatizadas sean consistentes, controladas, auditables y alineadas a las politicas del negocio.</p>
+                    </div>
+                </div>
+
+                <h3 style="margin:20px 0 12px;color:#6a11cb;font-size:1.1em;border-bottom:2px solid #6a11cb;padding-bottom:6px;display:inline-block;">2. Estructura del Modelo de Negocio</h3>
+
+                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:15px;margin-bottom:20px;">
+                    <div class="form-group" style="background:linear-gradient(135deg,#f3e7ff 0%,#e8d5ff 100%);border:2px solid #6a11cb;text-align:center;">
+                        <h4 style="color:#6a11cb;margin-bottom:10px;font-size:1em;">1. Implementacion</h4>
+                        <p style="font-size:0.85em;color:#495057;">Pago unico por puesta en marcha, configuracion inicial y capacitacion.</p>
+                        <div style="font-size:1.3em;font-weight:700;color:#6a11cb;margin-top:10px;">Pago Unico</div>
+                    </div>
+
+                    <div class="form-group" style="background:linear-gradient(135deg,#e7f3ff 0%,#d4edda 100%);border:2px solid #2575fc;text-align:center;">
+                        <h4 style="color:#2575fc;margin-bottom:10px;font-size:1em;">2. Suscripcion Anual</h4>
+                        <p style="font-size:0.85em;color:#495057;">Uso del producto, incluyendo soporte, capacitacion y actualizacion.</p>
+                        <div style="font-size:1.3em;font-weight:700;color:#2575fc;margin-top:10px;">Recurrente</div>
+                    </div>
+
+                    <div class="form-group" style="background:linear-gradient(135deg,#fff3cd 0%,#ffeaa7 100%);border:2px solid #fd7e14;text-align:center;">
+                        <h4 style="color:#fd7e14;margin-bottom:10px;font-size:1em;">3. Licenciamiento de Codigo Fuente</h4>
+                        <p style="font-size:0.85em;color:#495057;">Acceso opcional al codigo fuente para garantizar continuidad de negocio.</p>
+                        <div style="font-size:1.3em;font-weight:700;color:#fd7e14;margin-top:10px;">Opcional</div>
+                    </div>
+                </div>
+
+                <div class="info-box" style="background:#f8f9fa;border-left-color:#6c757d;">
+                    <p style="font-size:0.85em;color:#495057;"><strong>Nota:</strong> Todos los precios finales se distribuyen entre el <strong>Canal</strong> (comision comercial) y <strong>BIX</strong> (propiedad intelectual y soporte tecnico) segun los porcentajes configurados en la pestana <strong>Parametros Comerciales</strong>.</p>
+                </div>
+            </div>
+            <div id="implementacion" class="tab-content">
+                <h2 class="section-title">1. Implementacion Inicial</h2>
+                <div class="info-box"><p>Seleccione la talla base. Los precios se actualizan segun los parametros configurados en la pestana <strong>Parametros Comerciales</strong>.</p></div>
+                <div class="talla-selector">
+                    <div class="talla-card" id="imp-small" onclick="selectTalla('imp', 'small')">
+                        <h3>Small</h3><div class="price" id="display-imp-small">$50,000 USD</div>
+                        <div class="features">2 sistemas externos<br>5 interconectores API<br>3 formulas<br>30 tablas/reglas<br>Sin evaluadores masivos</div>
+                    </div>
+                    <div class="talla-card" id="imp-medium" onclick="selectTalla('imp', 'medium')">
+                        <h3>Medium</h3><div class="price" id="display-imp-medium">$89,250 USD</div>
+                        <div class="features">3 sistemas externos<br>10 interconectores API<br>5 formulas<br>70 tablas/reglas<br>Sin evaluadores masivos</div>
+                    </div>
+                    <div class="talla-card" id="imp-large" onclick="selectTalla('imp', 'large')">
+                        <h3>Large</h3><div class="price" id="display-imp-large">$150,000 USD</div>
+                        <div class="features">5 sistemas externos<br>20 interconectores API<br>10 formulas<br>150 tablas/reglas<br>1 evaluador masivo</div>
+                    </div>
+                </div>
+                <h3 style="margin-bottom:12px;color:#333;font-size:0.95em;">Componentes Adicionales</h3>
+                <div class="form-grid">
+                    <div class="form-group"><label>Sistemas externos adicionales</label><input type="number" id="imp-sist-add" min="0" value="0" onchange="calcularImplementacion()"><div class="hint" id="hint-sist-add">$6,250 c/u</div></div>
+                    <div class="form-group"><label>Interconectores API adicionales</label><input type="number" id="imp-api-add" min="0" value="0" onchange="calcularImplementacion()"><div class="hint" id="hint-api-add">$625 c/u</div></div>
+                    <div class="form-group"><label>Formulas matematicas adicionales</label><input type="number" id="imp-form-add" min="0" value="0" onchange="calcularImplementacion()"><div class="hint" id="hint-form-add">$750 c/u</div></div>
+                    <div class="form-group"><label>Tablas de decision / reglas adicionales</label><input type="number" id="imp-tablas-add" min="0" value="0" onchange="calcularImplementacion()"><div class="hint">Precio variable por rangos</div></div>
+                    <div class="form-group"><label>Evaluadores masivos adicionales</label><input type="number" id="imp-masivo-add" min="0" value="0" onchange="calcularImplementacion()"><div class="hint" id="hint-masivo-add">$12,500 c/u</div></div>
+                    <div class="form-group"><label>Jornadas adicionales</label><input type="number" id="imp-jornadas-add" min="0" value="0" onchange="calcularImplementacion()"><div class="hint" id="hint-jornada-add">$875 c/u</div></div>
+                </div>
+                <button class="btn-calcular" onclick="calcularImplementacion()">Calcular Implementacion</button>
+                <div id="resultado-imp" class="resultados hidden">
+                    <h2>Resumen de Implementacion</h2>
+                    <div class="resumen-grid">
+                        <div class="resumen-card precio-final"><h4>Precio Final Cliente</h4><div class="monto" id="imp-precio-final">$0</div></div>
+                        <div class="resumen-card valor-bix"><h4>Valor BIX (<span class="pct-bix-display">80%</span>)</h4><div class="monto" id="imp-valor-bix">$0</div></div>
+                        <div class="resumen-card comision-canal"><h4>Comision CANAL (<span class="pct-canal-display">20%</span>)</h4><div class="monto" id="imp-comision-canal">$0</div></div>
+                    </div>
+                    <table class="detalle-table"><thead><tr><th>Concepto</th><th>Cantidad</th><th>Precio Unit.</th><th>Precio Final</th><th>Valor BIX</th><th>Comision CANAL</th></tr></thead><tbody id="imp-detalle-body"></tbody></table>
+                </div>
+            </div>
+            <div id="onpremise" class="tab-content">
+                <h2 class="section-title">2. Suscripcion Anual On-Premise / Cloud</h2>
+                <div class="info-box"><p>Para clientes con infraestructura propia o cloud contratada.</p></div>
+                <div class="talla-selector">
+                    <div class="talla-card" id="onp-small" onclick="selectTalla('onp', 'small')">
+                        <h3>Small</h3><div class="price" id="display-sub-small">$45,000 USD/ano</div>
+                        <div class="features">Hasta 50 evaluadores<br>Hasta 50,000 evaluaciones/mes<br>Soporte incluido</div>
+                    </div>
+                    <div class="talla-card" id="onp-medium" onclick="selectTalla('onp', 'medium')">
+                        <h3>Medium</h3><div class="price" id="display-sub-medium">$67,500 USD/ano</div>
+                        <div class="features">Hasta 150 evaluadores<br>Hasta 200,000 evaluaciones/mes<br>Soporte incluido</div>
+                    </div>
+                    <div class="talla-card" id="onp-large" onclick="selectTalla('onp', 'large')">
+                        <h3>Large</h3><div class="price" id="display-sub-large">$90,000 USD/ano</div>
+                        <div class="features">Mas de 300 evaluadores<br>Hasta 800,000 evaluaciones/mes<br>Soporte incluido</div>
+                    </div>
+                </div>
+                <div class="switch-container">
+                    <label class="switch"><input type="checkbox" id="onp-codigo-fuente" onchange="calcularOnPremise()"><span class="slider-switch"></span></label>
+                    <span style="font-weight:600;color:#495057;font-size:0.9em;">Incluir Codigo Fuente (<span id="display-cf-precio">+$100,000</span> inicial)</span>
+                </div>
+                <div class="year-selector">
+                    <button class="year-btn active" onclick="selectYear(1)" id="year-1">Ano 1</button>
+                    <button class="year-btn" onclick="selectYear(2)" id="year-2">Ano 2+</button>
+                </div>
+                <button class="btn-calcular" onclick="calcularOnPremise()">Calcular Suscripcion</button>
+                <div id="resultado-onp" class="resultados hidden">
+                    <h2>Resumen On-Premise/Cloud</h2>
+                    <div class="resumen-grid">
+                        <div class="resumen-card precio-final"><h4>Precio Final Cliente</h4><div class="monto" id="onp-precio-final">$0</div></div>
+                        <div class="resumen-card valor-bix"><h4>Valor BIX (<span class="pct-bix-display">80%</span>)</h4><div class="monto" id="onp-valor-bix">$0</div></div>
+                        <div class="resumen-card comision-canal"><h4>Comision CANAL (<span class="pct-canal-display">20%</span>)</h4><div class="monto" id="onp-comision-canal">$0</div></div>
+                    </div>
+                    <table class="detalle-table"><thead><tr><th>Concepto</th><th>Precio Final</th><th>Valor BIX</th><th>Comision CANAL</th></tr></thead><tbody id="onp-detalle-body"></tbody></table>
+                </div>
+            </div>
+            <div id="saas" class="tab-content">
+                <h2 class="section-title">3. Modelo SaaS</h2>
+                <div class="info-box"><p>Precio por evaluacion ejecutada + soporte cloud gestionado por BIX.</p></div>
+                <div class="talla-selector">
+                    <div class="talla-card" id="saas-small" onclick="selectTalla('saas', 'small')">
+                        <h3>Small</h3><div class="price" id="display-saas-small">$0.025 USD/eval</div>
+                        <div class="features">Hasta 50 evaluadores<br>Hasta 50,000 evaluaciones/mes<br>Soporte: <span id="display-sop-small">$5,000</span>/mes</div>
+                    </div>
+                    <div class="talla-card" id="saas-medium" onclick="selectTalla('saas', 'medium')">
+                        <h3>Medium</h3><div class="price" id="display-saas-medium">$0.0175 USD/eval</div>
+                        <div class="features">Hasta 150 evaluadores<br>Hasta 200,000 evaluaciones/mes<br>Soporte: <span id="display-sop-medium">$8,750</span>/mes</div>
+                    </div>
+                    <div class="talla-card" id="saas-large" onclick="selectTalla('saas', 'large')">
+                        <h3>Large</h3><div class="price" id="display-saas-large">$0.010 USD/eval</div>
+                        <div class="features">Mas de 300 evaluadores<br>Hasta 800,000 evaluaciones/mes<br>Soporte: <span id="display-sop-large">$12,500</span>/mes</div>
+                    </div>
+                </div>
+                <div class="form-grid">
+                    <div class="form-group"><label>Cantidad de evaluaciones mensuales</label><input type="number" id="saas-evaluaciones" min="0" value="120000" onchange="calcularSaaS()"><div class="hint">Numero estimado de evaluaciones por mes</div></div>
+                </div>
+                <div class="year-selector">
+                    <button class="year-btn active" onclick="selectYearSaaS(1)" id="year-saas-1">Ano 1</button>
+                    <button class="year-btn" onclick="selectYearSaaS(2)" id="year-saas-2">Ano 2+</button>
+                </div>
+                <button class="btn-calcular" onclick="calcularSaaS()">Calcular SaaS</button>
+                <div id="resultado-saas" class="resultados hidden">
+                    <h2>Resumen SaaS</h2>
+                    <div class="resumen-grid">
+                        <div class="resumen-card precio-final"><h4>Precio Final Mensual</h4><div class="monto" id="saas-precio-mensual">$0</div></div>
+                        <div class="resumen-card precio-final"><h4>Precio Final Anual</h4><div class="monto" id="saas-precio-anual">$0</div></div>
+                        <div class="resumen-card comision-canal"><h4>Comision CANAL Anual</h4><div class="monto" id="saas-comision-anual">$0</div></div>
+                    </div>
+                    <table class="detalle-table"><thead><tr><th>Concepto</th><th>Calculo</th><th>Precio Final</th><th>Valor BIX</th><th>Comision CANAL</th></tr></thead><tbody id="saas-detalle-body"></tbody></table>
+                </div>
+            </div>
+            <div id="completo" class="tab-content">
+                <h2 class="section-title">Cotizacion Completa</h2>
+                <div class="info-box"><p>Configure implementacion + suscripcion + codigo fuente opcional para Ano 1 y Ano 2.</p></div>
+                <h3 style="margin:15px 0 10px;color:#6a11cb;font-size:0.95em;">Implementacion</h3>
+                <div class="form-grid">
+                    <div class="form-group"><label>Talla</label><select id="comp-talla-imp" onchange="calcularCompleto()"><option value="small">Small</option><option value="medium" selected>Medium</option><option value="large">Large</option></select></div>
+                    <div class="form-group"><label>Sistemas externos adic.</label><input type="number" id="comp-sist-add" min="0" value="0" onchange="calcularCompleto()"></div>
+                    <div class="form-group"><label>Interconectores API adic.</label><input type="number" id="comp-api-add" min="0" value="0" onchange="calcularCompleto()"></div>
+                    <div class="form-group"><label>Formulas adic.</label><input type="number" id="comp-form-add" min="0" value="0" onchange="calcularCompleto()"></div>
+                    <div class="form-group"><label>Tablas/reglas adic.</label><input type="number" id="comp-tablas-add" min="0" value="0" onchange="calcularCompleto()"></div>
+                    <div class="form-group"><label>Evaluadores masivos adic.</label><input type="number" id="comp-masivo-add" min="0" value="0" onchange="calcularCompleto()"></div>
+                </div>
+                <h3 style="margin:15px 0 10px;color:#2575fc;font-size:0.95em;">Suscripcion</h3>
+                <div class="form-grid">
+                    <div class="form-group"><label>Modalidad</label><select id="comp-modalidad" onchange="calcularCompleto()"><option value="onpremise">On-Premise / Cloud</option><option value="saas">SaaS</option></select></div>
+                    <div class="form-group"><label>Talla Suscripcion</label><select id="comp-talla-sub" onchange="calcularCompleto()"><option value="small">Small</option><option value="medium" selected>Medium</option><option value="large">Large</option></select></div>
+                    <div class="form-group" id="comp-eval-container"><label>Evaluaciones mensuales (SaaS)</label><input type="number" id="comp-eval-mensual" min="0" value="120000" onchange="calcularCompleto()"></div>
+                </div>
+                <div class="switch-container">
+                    <label class="switch"><input type="checkbox" id="comp-codigo-fuente" onchange="calcularCompleto()"><span class="slider-switch"></span></label>
+                    <span style="font-weight:600;color:#495057;font-size:0.9em;">Incluir Codigo Fuente (<span id="display-cf-comp">+$100,000</span> + <span id="display-cf-pct">50%</span> anual)</span>
+                </div>
+                <button class="btn-calcular" onclick="calcularCompleto()">Generar Cotizacion Completa</button>
+                <div id="resultado-comp" class="resultados hidden">
+                    <h2>Cotizacion Completa</h2>
+                    <h3 style="margin:15px 0 10px;color:#6a11cb;">Ano 1</h3>
+                    <div class="resumen-grid">
+                        <div class="resumen-card precio-final"><h4>Total Ano 1</h4><div class="monto" id="comp-total-a1">$0</div></div>
+                        <div class="resumen-card valor-bix"><h4>Valor BIX</h4><div class="monto" id="comp-bix-a1">$0</div></div>
+                        <div class="resumen-card comision-canal"><h4>Comision CANAL</h4><div class="monto" id="comp-canal-a1">$0</div></div>
+                    </div>
+                    <table class="detalle-table"><thead><tr><th>Concepto</th><th>Precio Final</th><th>Valor BIX</th><th>Comision CANAL</th></tr></thead><tbody id="comp-detalle-a1"></tbody></table>
+                    <h3 style="margin:25px 0 10px;color:#2575fc;">Ano 2 (Renovacion)</h3>
+                    <div class="resumen-grid">
+                        <div class="resumen-card precio-final"><h4>Total Ano 2</h4><div class="monto" id="comp-total-a2">$0</div></div>
+                        <div class="resumen-card valor-bix"><h4>Valor BIX</h4><div class="monto" id="comp-bix-a2">$0</div></div>
+                        <div class="resumen-card comision-canal"><h4>Comision CANAL</h4><div class="monto" id="comp-canal-a2">$0</div></div>
+                    </div>
+                    <table class="detalle-table"><thead><tr><th>Concepto</th><th>Precio Final</th><th>Valor BIX</th><th>Comision CANAL</th></tr></thead><tbody id="comp-detalle-a2"></tbody></table>
+                </div>
+            </div>
+            <div id="parametros" class="tab-content">
+                <h2 class="section-title">Parametros Comerciales</h2>
+                <div class="info-box"><p>Edite los valores comerciales y presione <strong>Guardar Parametros</strong> para aplicar los cambios en todas las pestanas de cotizacion.</p></div>
+                <div class="parametros-activos" id="parametros-activos">
+                    <strong>Parametros activos:</strong> Comision CANAL 20% | BIX 80% | Imp Small $50,000 / Medium $89,250 / Large $150,000
+                </div>
+                <div class="config-section-title">Distribucion de Ingresos</div>
+                <div class="form-grid">
+                    <div class="form-group"><label>Comision CANAL (%)</label><input type="number" id="cfg-pct-canal" value="20" min="0" max="100" step="1"><div class="hint">Porcentaje que recibe CANAL sobre el precio final</div></div>
+                    <div class="form-group"><label>Valor BIX (%)</label><input type="number" id="cfg-pct-bix" value="80" min="0" max="100" step="1"><div class="hint">Porcentaje que recibe BIX sobre el precio final</div></div>
+                </div>
+                <div class="config-section-title">Implementacion - Precios por Talla</div>
+                <div class="form-grid">
+                    <div class="form-group"><label>Small (USD)</label><input type="number" id="cfg-imp-small" value="50000" min="0" step="100"><div class="hint">Incluye: 2 sistemas, 5 APIs, 3 formulas, 30 tablas</div></div>
+                    <div class="form-group"><label>Medium (USD)</label><input type="number" id="cfg-imp-medium" value="89250" min="0" step="100"><div class="hint">Incluye: 3 sistemas, 10 APIs, 5 formulas, 70 tablas</div></div>
+                    <div class="form-group"><label>Large (USD)</label><input type="number" id="cfg-imp-large" value="150000" min="0" step="100"><div class="hint">Incluye: 5 sistemas, 20 APIs, 10 formulas, 150 tablas, 1 masivo</div></div>
+                </div>
+                <div class="config-section-title">Implementacion - Componentes Adicionales</div>
+                <div class="form-grid">
+                    <div class="form-group"><label>Sistema externo adicional (USD)</label><input type="number" id="cfg-add-sist" value="6250" min="0" step="50"></div>
+                    <div class="form-group"><label>Interconector API adicional (USD)</label><input type="number" id="cfg-add-api" value="625" min="0" step="25"></div>
+                    <div class="form-group"><label>Formula matematica adicional (USD)</label><input type="number" id="cfg-add-form" value="750" min="0" step="50"></div>
+                    <div class="form-group"><label>Tabla de decision 1-15 unidades (USD)</label><input type="number" id="cfg-add-tabla1" value="625" min="0" step="25"></div>
+                    <div class="form-group"><label>Tabla de decision 16-30 unidades (USD)</label><input type="number" id="cfg-add-tabla2" value="562.50" min="0" step="25"></div>
+                    <div class="form-group"><label>Tabla de decision 31-70 unidades (USD)</label><input type="number" id="cfg-add-tabla3" value="500" min="0" step="25"></div>
+                    <div class="form-group"><label>Tabla de decision >70 unidades (USD)</label><input type="number" id="cfg-add-tabla4" value="437.50" min="0" step="25"></div>
+                    <div class="form-group"><label>Evaluador masivo adicional (USD)</label><input type="number" id="cfg-add-masivo" value="12500" min="0" step="100"></div>
+                    <div class="form-group"><label>Jornada adicional desarrollo/custom (USD)</label><input type="number" id="cfg-add-jornada" value="875" min="0" step="25"></div>
+                </div>
+                <div class="config-section-title">Suscripcion Anual On-Premise / Cloud del Cliente</div>
+                <div class="form-grid">
+                    <div class="form-group"><label>Small anual (USD)</label><input type="number" id="cfg-sub-small" value="45000" min="0" step="100"><div class="hint">Hasta 50 evaluadores, 50,000 evaluaciones/mes</div></div>
+                    <div class="form-group"><label>Medium anual (USD)</label><input type="number" id="cfg-sub-medium" value="67500" min="0" step="100"><div class="hint">Hasta 150 evaluadores, 200,000 evaluaciones/mes</div></div>
+                    <div class="form-group"><label>Large anual (USD)</label><input type="number" id="cfg-sub-large" value="90000" min="0" step="100"><div class="hint">Mas de 300 evaluadores, 800,000 evaluaciones/mes</div></div>
+                </div>
+                <div class="config-section-title">SaaS - Precio por Evaluacion Ejecutada</div>
+                <div class="form-grid">
+                    <div class="form-group"><label>Small / evaluacion (USD)</label><input type="number" id="cfg-saas-eval-small" value="0.025" min="0" step="0.001"></div>
+                    <div class="form-group"><label>Medium / evaluacion (USD)</label><input type="number" id="cfg-saas-eval-medium" value="0.0175" min="0" step="0.001"></div>
+                    <div class="form-group"><label>Large / evaluacion (USD)</label><input type="number" id="cfg-saas-eval-large" value="0.010" min="0" step="0.001"></div>
+                </div>
+                <div class="config-section-title">SaaS - Soporte de Plataforma e Infraestructura Cloud (Mensual)</div>
+                <div class="form-grid">
+                    <div class="form-group"><label>Small soporte mensual (USD)</label><input type="number" id="cfg-saas-sop-small" value="5000" min="0" step="100"></div>
+                    <div class="form-group"><label>Medium soporte mensual (USD)</label><input type="number" id="cfg-saas-sop-medium" value="8750" min="0" step="100"></div>
+                    <div class="form-group"><label>Large soporte mensual (USD)</label><input type="number" id="cfg-saas-sop-large" value="12500" min="0" step="100"></div>
+                </div>
+                <div class="config-section-title">Licenciamiento de Codigo Fuente (Opcional)</div>
+                <div class="form-grid">
+                    <div class="form-group"><label>Pago inicial de licencia (USD)</label><input type="number" id="cfg-cf-precio" value="100000" min="0" step="1000"><div class="hint">Precio final al cliente por acceso a codigo fuente</div></div>
+                    <div class="form-group"><label>Porcentaje actualizacion anual (%)</label><input type="number" id="cfg-cf-pct" value="50" min="0" max="100" step="5"><div class="hint">Porcentaje sobre la suscripcion anual aplicable</div></div>
+                </div>
+                <div class="btn-row">
+                    <button class="btn-guardar" onclick="aplicarConfiguracion()">Guardar Parametros</button>
+                    <button class="btn-reset" onclick="resetConfiguracion()">Restaurar Valores Originales</button>
+                </div>
+            </div>
+        </div>
+    </div>
+<script>
+const defaultConfig = {
+    pctCanal: 20, pctBix: 80,
+    impSmall: 50000, impMedium: 89250, impLarge: 150000,
+    addSist: 6250, addApi: 625, addForm: 750,
+    addTabla1: 625, addTabla2: 562.50, addTabla3: 500, addTabla4: 437.50,
+    addMasivo: 12500, addJornada: 875,
+    subSmall: 45000, subMedium: 67500, subLarge: 90000,
+    saasEvalSmall: 0.025, saasEvalMedium: 0.0175, saasEvalLarge: 0.010,
+    saasSopSmall: 5000, saasSopMedium: 8750, saasSopLarge: 12500,
+    cfPrecio: 100000, cfPct: 50
+};
+let config = { ...defaultConfig };
+let selectedTalla = { imp: null, onp: "medium", saas: "medium" };
+let selectedYear = { onp: 1, saas: 1 };
+function showTab(tabId) {
+    document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+    document.querySelectorAll(".tab-content").forEach(t => t.classList.remove("active"));
+    event.target.classList.add("active");
+    document.getElementById(tabId).classList.add("active");
+}
+function selectTalla(tipo, talla) {
+    selectedTalla[tipo] = talla;
+    document.querySelectorAll("#" + tipo + "-small, #" + tipo + "-medium, #" + tipo + "-large").forEach(el => el.classList.remove("selected"));
+    document.getElementById(tipo + "-" + talla).classList.add("selected");
+    if (tipo === "imp") calcularImplementacion();
+    if (tipo === "onp") calcularOnPremise();
+    if (tipo === "saas") calcularSaaS();
+}
+function selectYear(year) {
+    selectedYear.onp = year;
+    document.querySelectorAll(".year-btn").forEach(b => b.classList.remove("active"));
+    document.getElementById("year-" + year).classList.add("active");
+    calcularOnPremise();
+}
+function selectYearSaaS(year) {
+    selectedYear.saas = year;
+    document.querySelectorAll("#year-saas-1, #year-saas-2").forEach(b => b.classList.remove("active"));
+    document.getElementById("year-saas-" + year).classList.add("active");
+    calcularSaaS();
+}
+function formatMoney(amount) {
+    return "$" + amount.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+function aplicarConfiguracion() {
+    config.pctCanal = parseFloat(document.getElementById("cfg-pct-canal").value) || 20;
+    config.pctBix = parseFloat(document.getElementById("cfg-pct-bix").value) || 80;
+    config.impSmall = parseFloat(document.getElementById("cfg-imp-small").value) || 50000;
+    config.impMedium = parseFloat(document.getElementById("cfg-imp-medium").value) || 89250;
+    config.impLarge = parseFloat(document.getElementById("cfg-imp-large").value) || 150000;
+    config.addSist = parseFloat(document.getElementById("cfg-add-sist").value) || 6250;
+    config.addApi = parseFloat(document.getElementById("cfg-add-api").value) || 625;
+    config.addForm = parseFloat(document.getElementById("cfg-add-form").value) || 750;
+    config.addTabla1 = parseFloat(document.getElementById("cfg-add-tabla1").value) || 625;
+    config.addTabla2 = parseFloat(document.getElementById("cfg-add-tabla2").value) || 562.50;
+    config.addTabla3 = parseFloat(document.getElementById("cfg-add-tabla3").value) || 500;
+    config.addTabla4 = parseFloat(document.getElementById("cfg-add-tabla4").value) || 437.50;
+    config.addMasivo = parseFloat(document.getElementById("cfg-add-masivo").value) || 12500;
+    config.addJornada = parseFloat(document.getElementById("cfg-add-jornada").value) || 875;
+    config.subSmall = parseFloat(document.getElementById("cfg-sub-small").value) || 45000;
+    config.subMedium = parseFloat(document.getElementById("cfg-sub-medium").value) || 67500;
+    config.subLarge = parseFloat(document.getElementById("cfg-sub-large").value) || 90000;
+    config.saasEvalSmall = parseFloat(document.getElementById("cfg-saas-eval-small").value) || 0.025;
+    config.saasEvalMedium = parseFloat(document.getElementById("cfg-saas-eval-medium").value) || 0.0175;
+    config.saasEvalLarge = parseFloat(document.getElementById("cfg-saas-eval-large").value) || 0.010;
+    config.saasSopSmall = parseFloat(document.getElementById("cfg-saas-sop-small").value) || 5000;
+    config.saasSopMedium = parseFloat(document.getElementById("cfg-saas-sop-medium").value) || 8750;
+    config.saasSopLarge = parseFloat(document.getElementById("cfg-saas-sop-large").value) || 12500;
+    config.cfPrecio = parseFloat(document.getElementById("cfg-cf-precio").value) || 100000;
+    config.cfPct = parseFloat(document.getElementById("cfg-cf-pct").value) || 50;
+    actualizarDisplays();
+    document.getElementById("parametros-activos").innerHTML = "<strong>Parametros activos:</strong> Comision CANAL " + config.pctCanal + "% | BIX " + config.pctBix + "% | Imp Small " + formatMoney(config.impSmall) + " / Medium " + formatMoney(config.impMedium) + " / Large " + formatMoney(config.impLarge);
+    alert("Parametros guardados exitosamente. Los cambios se aplicaran en todas las pestanas de cotizacion.");
+}
+function resetConfiguracion() {
+    config = { ...defaultConfig };
+    document.getElementById("cfg-pct-canal").value = defaultConfig.pctCanal;
+    document.getElementById("cfg-pct-bix").value = defaultConfig.pctBix;
+    document.getElementById("cfg-imp-small").value = defaultConfig.impSmall;
+    document.getElementById("cfg-imp-medium").value = defaultConfig.impMedium;
+    document.getElementById("cfg-imp-large").value = defaultConfig.impLarge;
+    document.getElementById("cfg-add-sist").value = defaultConfig.addSist;
+    document.getElementById("cfg-add-api").value = defaultConfig.addApi;
+    document.getElementById("cfg-add-form").value = defaultConfig.addForm;
+    document.getElementById("cfg-add-tabla1").value = defaultConfig.addTabla1;
+    document.getElementById("cfg-add-tabla2").value = defaultConfig.addTabla2;
+    document.getElementById("cfg-add-tabla3").value = defaultConfig.addTabla3;
+    document.getElementById("cfg-add-tabla4").value = defaultConfig.addTabla4;
+    document.getElementById("cfg-add-masivo").value = defaultConfig.addMasivo;
+    document.getElementById("cfg-add-jornada").value = defaultConfig.addJornada;
+    document.getElementById("cfg-sub-small").value = defaultConfig.subSmall;
+    document.getElementById("cfg-sub-medium").value = defaultConfig.subMedium;
+    document.getElementById("cfg-sub-large").value = defaultConfig.subLarge;
+    document.getElementById("cfg-saas-eval-small").value = defaultConfig.saasEvalSmall;
+    document.getElementById("cfg-saas-eval-medium").value = defaultConfig.saasEvalMedium;
+    document.getElementById("cfg-saas-eval-large").value = defaultConfig.saasEvalLarge;
+    document.getElementById("cfg-saas-sop-small").value = defaultConfig.saasSopSmall;
+    document.getElementById("cfg-saas-sop-medium").value = defaultConfig.saasSopMedium;
+    document.getElementById("cfg-saas-sop-large").value = defaultConfig.saasSopLarge;
+    document.getElementById("cfg-cf-precio").value = defaultConfig.cfPrecio;
+    document.getElementById("cfg-cf-pct").value = defaultConfig.cfPct;
+    actualizarDisplays();
+    document.getElementById("parametros-activos").innerHTML = "<strong>Parametros activos:</strong> Comision CANAL " + config.pctCanal + "% | BIX " + config.pctBix + "% | Valores originales restaurados";
+    alert("Valores originales restaurados.");
+}
+function actualizarDisplays() {
+    document.getElementById("display-imp-small").textContent = formatMoney(config.impSmall) + " USD";
+    document.getElementById("display-imp-medium").textContent = formatMoney(config.impMedium) + " USD";
+    document.getElementById("display-imp-large").textContent = formatMoney(config.impLarge) + " USD";
+    document.getElementById("hint-sist-add").textContent = formatMoney(config.addSist) + " c/u";
+    document.getElementById("hint-api-add").textContent = formatMoney(config.addApi) + " c/u";
+    document.getElementById("hint-form-add").textContent = formatMoney(config.addForm) + " c/u";
+    document.getElementById("hint-masivo-add").textContent = formatMoney(config.addMasivo) + " c/u";
+    document.getElementById("hint-jornada-add").textContent = formatMoney(config.addJornada) + " c/u";
+    document.getElementById("display-sub-small").textContent = formatMoney(config.subSmall) + " USD/ano";
+    document.getElementById("display-sub-medium").textContent = formatMoney(config.subMedium) + " USD/ano";
+    document.getElementById("display-sub-large").textContent = formatMoney(config.subLarge) + " USD/ano";
+    document.getElementById("display-saas-small").textContent = "$" + config.saasEvalSmall + " USD/eval";
+    document.getElementById("display-saas-medium").textContent = "$" + config.saasEvalMedium + " USD/eval";
+    document.getElementById("display-saas-large").textContent = "$" + config.saasEvalLarge + " USD/eval";
+    document.getElementById("display-sop-small").textContent = formatMoney(config.saasSopSmall);
+    document.getElementById("display-sop-medium").textContent = formatMoney(config.saasSopMedium);
+    document.getElementById("display-sop-large").textContent = formatMoney(config.saasSopLarge);
+    document.getElementById("display-cf-precio").textContent = "+" + formatMoney(config.cfPrecio);
+    document.getElementById("display-cf-comp").textContent = "+" + formatMoney(config.cfPrecio);
+    document.getElementById("display-cf-pct").textContent = config.cfPct + "%";
+    document.querySelectorAll(".pct-canal-display").forEach(el => el.textContent = config.pctCanal + "%");
+    document.querySelectorAll(".pct-bix-display").forEach(el => el.textContent = config.pctBix + "%");
+}
+function calcularImplementacion() {
+    if (!selectedTalla.imp) { alert("Seleccione una talla"); return; }
+    const tallaKey = selectedTalla.imp;
+    let tallaPrecio;
+    if (tallaKey === "small") tallaPrecio = config.impSmall;
+    else if (tallaKey === "medium") tallaPrecio = config.impMedium;
+    else tallaPrecio = config.impLarge;
+    const tallaBix = tallaPrecio * (config.pctBix / 100);
+    const tallaCanal = tallaPrecio * (config.pctCanal / 100);
+    const addSist = parseInt(document.getElementById("imp-sist-add").value) || 0;
+    const addApi = parseInt(document.getElementById("imp-api-add").value) || 0;
+    const addForm = parseInt(document.getElementById("imp-form-add").value) || 0;
+    const addTablas = parseInt(document.getElementById("imp-tablas-add").value) || 0;
+    const addMasivos = parseInt(document.getElementById("imp-masivo-add").value) || 0;
+    const addJornadas = parseInt(document.getElementById("imp-jornadas-add").value) || 0;
+    let totalPrecio = tallaPrecio, totalBix = tallaBix, totalCanal = tallaCanal;
+    const detalles = [];
+    detalles.push({ concepto: "Implementacion " + tallaKey.toUpperCase() + " (base)", cantidad: 1, unitario: tallaPrecio, precio: tallaPrecio, bix: tallaBix, canal: tallaCanal, tipo: "base" });
+    function addItem(concepto, cantidad, precioUnit) {
+        if (cantidad <= 0) return;
+        const p = cantidad * precioUnit;
+        const b = p * (config.pctBix / 100);
+        const c = p * (config.pctCanal / 100);
+        totalPrecio += p; totalBix += b; totalCanal += c;
+        detalles.push({ concepto: concepto, cantidad: cantidad, unitario: precioUnit, precio: p, bix: b, canal: c, tipo: "add" });
+    }
+    addItem("Sistemas externos adicionales", addSist, config.addSist);
+    addItem("Interconectores API adicionales", addApi, config.addApi);
+    addItem("Formulas matematicas adicionales", addForm, config.addForm);
+    if (addTablas > 0) {
+        let remaining = addTablas;
+        if (remaining > 70) { const qty = remaining - 70; addItem("Tablas adicionales (>70)", qty, config.addTabla4); remaining = 70; }
+        if (remaining > 30) { const qty = remaining - 30; addItem("Tablas adicionales (31-70)", qty, config.addTabla3); remaining = 30; }
+        if (remaining > 15) { const qty = remaining - 15; addItem("Tablas adicionales (16-30)", qty, config.addTabla2); remaining = 15; }
+        if (remaining > 0) { addItem("Tablas adicionales (1-15)", remaining, config.addTabla1); }
+    }
+    addItem("Evaluadores masivos adicionales", addMasivos, config.addMasivo);
+    addItem("Jornadas adicionales desarrollo/custom", addJornadas, config.addJornada);
+    document.getElementById("imp-precio-final").textContent = formatMoney(totalPrecio);
+    document.getElementById("imp-valor-bix").textContent = formatMoney(totalBix);
+    document.getElementById("imp-comision-canal").textContent = formatMoney(totalCanal);
+    const tbody = document.getElementById("imp-detalle-body");
+    tbody.innerHTML = "";
+    detalles.forEach(d => {
+        const badge = d.tipo === "base" ? "<span class=\"badge badge-incluido\">INCLUIDO</span>" : "<span class=\"badge badge-adicional\">ADICIONAL</span>";
+        tbody.innerHTML += "<tr><td>" + d.concepto + " " + badge + "</td><td>" + d.cantidad + "</td><td>" + formatMoney(d.unitario) + "</td><td><strong>" + formatMoney(d.precio) + "</strong></td><td>" + formatMoney(d.bix) + "</td><td>" + formatMoney(d.canal) + "</td></tr>";
+    });
+    tbody.innerHTML += "<tr class=\"total-row\"><td colspan=\"3\"><strong>TOTAL IMPLEMENTACION</strong></td><td><strong>" + formatMoney(totalPrecio) + "</strong></td><td><strong>" + formatMoney(totalBix) + "</strong></td><td><strong>" + formatMoney(totalCanal) + "</strong></td></tr>";
+    document.getElementById("resultado-imp").classList.remove("hidden");
+}
+function calcularOnPremise() {
+    if (!selectedTalla.onp) { alert("Seleccione una talla"); return; }
+    const tallaKey = selectedTalla.onp;
+    let tallaPrecio;
+    if (tallaKey === "small") tallaPrecio = config.subSmall;
+    else if (tallaKey === "medium") tallaPrecio = config.subMedium;
+    else tallaPrecio = config.subLarge;
+    const conCodigo = document.getElementById("onp-codigo-fuente").checked;
+    const year = selectedYear.onp;
+    let totalPrecio = 0, totalBix = 0, totalCanal = 0;
+    const detalles = [];
+    if (year === 1 && conCodigo) {
+        const cfBix = config.cfPrecio * (config.pctBix / 100);
+        const cfCanal = config.cfPrecio * (config.pctCanal / 100);
+        totalPrecio += config.cfPrecio; totalBix += cfBix; totalCanal += cfCanal;
+        detalles.push({ concepto: "Licenciamiento Codigo Fuente", precio: config.cfPrecio, bix: cfBix, canal: cfCanal });
+    }
+    const subBix = tallaPrecio * (config.pctBix / 100);
+    const subCanal = tallaPrecio * (config.pctCanal / 100);
+    totalPrecio += tallaPrecio; totalBix += subBix; totalCanal += subCanal;
+    detalles.push({ concepto: "Suscripcion Anual " + tallaKey.toUpperCase() + " On-Premise/Cloud", precio: tallaPrecio, bix: subBix, canal: subCanal });
+    if (conCodigo) {
+        const actualizacion = tallaPrecio * (config.cfPct / 100);
+        const actBix = actualizacion * (config.pctBix / 100);
+        const actCanal = actualizacion * (config.pctCanal / 100);
+        totalPrecio += actualizacion; totalBix += actBix; totalCanal += actCanal;
+        detalles.push({ concepto: "Actualizacion Anual Codigo Fuente (" + config.cfPct + "% suscripcion)", precio: actualizacion, bix: actBix, canal: actCanal });
+    }
+    document.getElementById("onp-precio-final").textContent = formatMoney(totalPrecio);
+    document.getElementById("onp-valor-bix").textContent = formatMoney(totalBix);
+    document.getElementById("onp-comision-canal").textContent = formatMoney(totalCanal);
+    const tbody = document.getElementById("onp-detalle-body");
+    tbody.innerHTML = "";
+    detalles.forEach(d => {
+        tbody.innerHTML += "<tr><td>" + d.concepto + "</td><td>" + formatMoney(d.precio) + "</td><td>" + formatMoney(d.bix) + "</td><td>" + formatMoney(d.canal) + "</td></tr>";
+    });
+    tbody.innerHTML += "<tr class=\"total-row\"><td><strong>TOTAL " + (year === 1 ? "ANO 1" : "RENOVACION ANO 2+") + "</strong></td><td><strong>" + formatMoney(totalPrecio) + "</strong></td><td><strong>" + formatMoney(totalBix) + "</strong></td><td><strong>" + formatMoney(totalCanal) + "</strong></td></tr>";
+    document.getElementById("resultado-onp").classList.remove("hidden");
+}
+function calcularSaaS() {
+    if (!selectedTalla.saas) { alert("Seleccione una talla"); return; }
+    const tallaKey = selectedTalla.saas;
+    let precioEval, soporte;
+    if (tallaKey === "small") { precioEval = config.saasEvalSmall; soporte = config.saasSopSmall; }
+    else if (tallaKey === "medium") { precioEval = config.saasEvalMedium; soporte = config.saasSopMedium; }
+    else { precioEval = config.saasEvalLarge; soporte = config.saasSopLarge; }
+    const evaluaciones = parseInt(document.getElementById("saas-evaluaciones").value) || 0;
+    const costoEvaluaciones = evaluaciones * precioEval;
+    const precioMensual = costoEvaluaciones + soporte;
+    const precioAnual = precioMensual * 12;
+    const bixMensual = precioMensual * (config.pctBix / 100);
+    const canalMensual = precioMensual * (config.pctCanal / 100);
+    const bixAnual = precioAnual * (config.pctBix / 100);
+    const canalAnual = precioAnual * (config.pctCanal / 100);
+    document.getElementById("saas-precio-mensual").textContent = formatMoney(precioMensual) + "/mes";
+    document.getElementById("saas-precio-anual").textContent = formatMoney(precioAnual);
+    document.getElementById("saas-comision-anual").textContent = formatMoney(canalAnual);
+    const tbody = document.getElementById("saas-detalle-body");
+    tbody.innerHTML = "";
+    tbody.innerHTML += "<tr><td>Evaluaciones mensuales</td><td>" + evaluaciones.toLocaleString() + " x $" + precioEval + "</td><td>" + formatMoney(costoEvaluaciones) + "</td><td>" + formatMoney(costoEvaluaciones * config.pctBix / 100) + "</td><td>" + formatMoney(costoEvaluaciones * config.pctCanal / 100) + "</td></tr>";
+    tbody.innerHTML += "<tr><td>Soporte plataforma e infraestructura cloud</td><td>Mensual fijo</td><td>" + formatMoney(soporte) + "</td><td>" + formatMoney(soporte * config.pctBix / 100) + "</td><td>" + formatMoney(soporte * config.pctCanal / 100) + "</td></tr>";
+    tbody.innerHTML += "<tr class=\"total-row\"><td colspan=\"2\"><strong>TOTAL MENSUAL</strong></td><td><strong>" + formatMoney(precioMensual) + "</strong></td><td><strong>" + formatMoney(bixMensual) + "</strong></td><td><strong>" + formatMoney(canalMensual) + "</strong></td></tr>";
+    tbody.innerHTML += "<tr class=\"total-row\"><td colspan=\"2\"><strong>TOTAL ANUAL (x12)</strong></td><td><strong>" + formatMoney(precioAnual) + "</strong></td><td><strong>" + formatMoney(bixAnual) + "</strong></td><td><strong>" + formatMoney(canalAnual) + "</strong></td></tr>";
+    document.getElementById("resultado-saas").classList.remove("hidden");
+}
+function calcularCompleto() {
+    const tallaImp = document.getElementById("comp-talla-imp").value;
+    const tallaSub = document.getElementById("comp-talla-sub").value;
+    const modalidad = document.getElementById("comp-modalidad").value;
+    const conCodigo = document.getElementById("comp-codigo-fuente").checked;
+    let impPrecio, impBix, impCanal;
+    if (tallaImp === "small") impPrecio = config.impSmall;
+    else if (tallaImp === "medium") impPrecio = config.impMedium;
+    else impPrecio = config.impLarge;
+    impBix = impPrecio * (config.pctBix / 100);
+    impCanal = impPrecio * (config.pctCanal / 100);
+    const addSist = parseInt(document.getElementById("comp-sist-add").value) || 0;
+    const addApi = parseInt(document.getElementById("comp-api-add").value) || 0;
+    const addForm = parseInt(document.getElementById("comp-form-add").value) || 0;
+    const addTablas = parseInt(document.getElementById("comp-tablas-add").value) || 0;
+    const addMasivos = parseInt(document.getElementById("comp-masivo-add").value) || 0;
+    function addImpItem(precioUnit) {
+        const p = precioUnit;
+        const b = p * (config.pctBix / 100);
+        const c = p * (config.pctCanal / 100);
+        impPrecio += p; impBix += b; impCanal += c;
+    }
+    if (addSist > 0) addImpItem(addSist * config.addSist);
+    if (addApi > 0) addImpItem(addApi * config.addApi);
+    if (addForm > 0) addImpItem(addForm * config.addForm);
+    let tablasRest = addTablas;
+    if (tablasRest > 70) { addImpItem((tablasRest - 70) * config.addTabla4); tablasRest = 70; }
+    if (tablasRest > 30) { addImpItem((tablasRest - 30) * config.addTabla3); tablasRest = 30; }
+    if (tablasRest > 15) { addImpItem((tablasRest - 15) * config.addTabla2); tablasRest = 15; }
+    if (tablasRest > 0) addImpItem(tablasRest * config.addTabla1);
+    if (addMasivos > 0) addImpItem(addMasivos * config.addMasivo);
+    let subPrecioAnual = 0, subBixAnual = 0, subCanalAnual = 0;
+    if (modalidad === "onpremise") {
+        let subPrecio;
+        if (tallaSub === "small") subPrecio = config.subSmall;
+        else if (tallaSub === "medium") subPrecio = config.subMedium;
+        else subPrecio = config.subLarge;
+        subPrecioAnual = subPrecio;
+        subBixAnual = subPrecio * (config.pctBix / 100);
+        subCanalAnual = subPrecio * (config.pctCanal / 100);
+    } else {
+        const evals = parseInt(document.getElementById("comp-eval-mensual").value) || 0;
+        let precioEval, soporte;
+        if (tallaSub === "small") { precioEval = config.saasEvalSmall; soporte = config.saasSopSmall; }
+        else if (tallaSub === "medium") { precioEval = config.saasEvalMedium; soporte = config.saasSopMedium; }
+        else { precioEval = config.saasEvalLarge; soporte = config.saasSopLarge; }
+        const mensual = (evals * precioEval) + soporte;
+        subPrecioAnual = mensual * 12;
+        subBixAnual = subPrecioAnual * (config.pctBix / 100);
+        subCanalAnual = subPrecioAnual * (config.pctCanal / 100);
+    }
+    let cfPrecio = 0, cfBix = 0, cfCanal = 0, actPrecio = 0, actBix = 0, actCanal = 0;
+    if (conCodigo) {
+        cfPrecio = config.cfPrecio;
+        cfBix = cfPrecio * (config.pctBix / 100);
+        cfCanal = cfPrecio * (config.pctCanal / 100);
+        let baseSub = modalidad === "onpremise" ? (tallaSub === "small" ? config.subSmall : tallaSub === "medium" ? config.subMedium : config.subLarge) : subPrecioAnual;
+        actPrecio = baseSub * (config.cfPct / 100);
+        actBix = actPrecio * (config.pctBix / 100);
+        actCanal = actPrecio * (config.pctCanal / 100);
+    }
+    const totalA1 = impPrecio + subPrecioAnual + cfPrecio + actPrecio;
+    const bixA1 = impBix + subBixAnual + cfBix + actBix;
+    const canalA1 = impCanal + subCanalAnual + cfCanal + actCanal;
+    const totalA2 = subPrecioAnual + actPrecio;
+    const bixA2 = subBixAnual + actBix;
+    const canalA2 = subCanalAnual + actCanal;
+    document.getElementById("comp-total-a1").textContent = formatMoney(totalA1);
+    document.getElementById("comp-bix-a1").textContent = formatMoney(bixA1);
+    document.getElementById("comp-canal-a1").textContent = formatMoney(canalA1);
+    const tbodyA1 = document.getElementById("comp-detalle-a1");
+    let htmlA1 = "<tr><td>Implementacion " + tallaImp.toUpperCase() + (addSist+addApi+addForm+addTablas+addMasivos > 0 ? " + adicionales" : "") + "</td><td>" + formatMoney(impPrecio) + "</td><td>" + formatMoney(impBix) + "</td><td>" + formatMoney(impCanal) + "</td></tr>";
+    htmlA1 += "<tr><td>Suscripcion Anual " + (modalidad === "saas" ? "SaaS" : "On-Premise/Cloud") + " " + tallaSub.toUpperCase() + "</td><td>" + formatMoney(subPrecioAnual) + "</td><td>" + formatMoney(subBixAnual) + "</td><td>" + formatMoney(subCanalAnual) + "</td></tr>";
+    if (conCodigo) {
+        htmlA1 += "<tr><td>Licenciamiento Codigo Fuente</td><td>" + formatMoney(cfPrecio) + "</td><td>" + formatMoney(cfBix) + "</td><td>" + formatMoney(cfCanal) + "</td></tr>";
+        htmlA1 += "<tr><td>Actualizacion Anual Codigo Fuente</td><td>" + formatMoney(actPrecio) + "</td><td>" + formatMoney(actBix) + "</td><td>" + formatMoney(actCanal) + "</td></tr>";
+    }
+    htmlA1 += "<tr class=\"total-row\"><td><strong>TOTAL ANO 1</strong></td><td><strong>" + formatMoney(totalA1) + "</strong></td><td><strong>" + formatMoney(bixA1) + "</strong></td><td><strong>" + formatMoney(canalA1) + "</strong></td></tr>";
+    tbodyA1.innerHTML = htmlA1;
+    document.getElementById("comp-total-a2").textContent = formatMoney(totalA2);
+    document.getElementById("comp-bix-a2").textContent = formatMoney(bixA2);
+    document.getElementById("comp-canal-a2").textContent = formatMoney(canalA2);
+    const tbodyA2 = document.getElementById("comp-detalle-a2");
+    let htmlA2 = "<tr><td>Renovacion Suscripcion Anual " + (modalidad === "saas" ? "SaaS" : "On-Premise/Cloud") + " " + tallaSub.toUpperCase() + "</td><td>" + formatMoney(subPrecioAnual) + "</td><td>" + formatMoney(subBixAnual) + "</td><td>" + formatMoney(subCanalAnual) + "</td></tr>";
+    if (conCodigo) htmlA2 += "<tr><td>Actualizacion Anual Codigo Fuente</td><td>" + formatMoney(actPrecio) + "</td><td>" + formatMoney(actBix) + "</td><td>" + formatMoney(actCanal) + "</td></tr>";
+    htmlA2 += "<tr class=\"total-row\"><td><strong>TOTAL ANO 2</strong></td><td><strong>" + formatMoney(totalA2) + "</strong></td><td><strong>" + formatMoney(bixA2) + "</strong></td><td><strong>" + formatMoney(canalA2) + "</strong></td></tr>";
+    tbodyA2.innerHTML = htmlA2;
+    document.getElementById("resultado-comp").classList.remove("hidden");
+}
+document.addEventListener("DOMContentLoaded", function() {
+    selectTalla("onp", "medium");
+    selectTalla("saas", "medium");
+});
+</script>
+</body>
+</html>
